@@ -1,0 +1,85 @@
+/* Waybar look, rebuilt on 2026-12-05 to match the old niri desktop in
+   ~/Videos/1.mp4. The previous file is in
+   ~/.config/backup-before-claude-2026-12-05/waybar. */
+
+* {
+    border: none;
+    border-radius: 0;
+    /* Text in Noto Sans; the icons come from the Nerd Font */
+    font-family: "Noto Sans", "JetBrainsMono Nerd Font Propo", "FontAwesome";
+    font-size: 14px;
+    min-height: 0;
+    /* No fade on colours: the workspace dots switch at once, as on the old
+       desktop. Only backgrounds (hover) fade, briefly. */
+    transition: background-color 0.15s ease-out;
+}
+
+window#waybar {
+    /* See-through. niri blurs the wallpaper behind it (the layer-rule for
+       waybar in ~/.config/niri/config.kdl). */
+    background-color: rgba(28, 28, 28, 0.4);
+    color: white;
+}
+
+#custom-separator {
+    color: #5294e2;
+    font-size: 20px;
+}
+
+/* Only used if you switch the arch icon back on in the config */
+#custom-archicon {
+    font-weight: bold;
+    color: #5294e2;
+    padding: 0 10px 0 10px;
+}
+
+#custom-archicon:hover {
+    color: white;
+}
+
+/* Workspace dots: white, the workspace on screen in blue */
+#workspaces {
+    margin-left: 21px;
+    background: transparent;
+}
+
+#workspaces button {
+    /* 20px + 5px either side = one dot every 30px, whatever the GTK theme says */
+    min-width: 20px;
+    padding: 5px;
+    background: transparent;
+    color: white;
+    box-shadow: none;
+    text-shadow: none;
+}
+
+#workspaces button:hover {
+    background: rgba(255, 255, 255, 0.12);
+}
+
+#workspaces button.active {
+    color: #5294e2;
+}
+
+#clock, #battery, #temperature, #memory, #network, #pulseaudio, #tray, #cpu {
+    color: white;
+    background: transparent;
+    margin: 0 0 0 2px;
+    padding: 0 8px;
+}
+
+#clock {
+    font-weight: bold;
+}
+
+#temperature.critical {
+    color: #f53c3c;
+}
+
+#network.disconnected {
+    color: #f53c3c;
+}
+
+#tray {
+    margin-right: 0;
+}

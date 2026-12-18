@@ -1,0 +1,437 @@
+// niri config for the vxa dots.
+// Rebuilt on 2026-12-05 to match the old niri desktop recorded in ~/Videos/1.mp4
+// (the previous file is in ~/.config/backup-before-claude-2026-12-05/niri).
+// Docs: https://niri-wm.github.io/niri/Configuration:-Introduction
+// After editing, check it with: niri validate
+//
+// Super+Shift+/ shows niri's list of important hotkeys.
+
+input {
+    keyboard {
+        xkb {
+            layout "gb"
+        }
+    }
+
+    mouse {
+        accel-profile "flat"
+    }
+
+    touchpad {
+        tap
+    }
+
+    // max-scroll-amount="0%" stops it scrolling the view to half-visible windows.
+    focus-follows-mouse max-scroll-amount="0%"
+}
+
+// ---------------------------------------------------------------------------
+// Monitors (check names and modes with: niri msg outputs)
+// ---------------------------------------------------------------------------
+// The monitors are named by make, model and serial rather than by plug, so
+// this keeps working when a plug gets renumbered (the vertical monitor was
+// HDMI-A-2 on the old install and is HDMI-A-1 now, which is why it had
+// stopped rotating).
+
+// Main monitor (DP-2): 2560x1440. With no refresh rate in the mode, niri picks
+// the highest one the monitor offers for that resolution, i.e. 180 Hz.
+output "Samsung Electric Company Odyssey G50F HNAL100192" {
+    mode "2560x1440"
+    scale 1
+    position x=0 y=0
+    focus-at-startup
+}
+
+// 1080p monitor (HDMI-A-1): to the right of the main one, vertical, rotated 270°.
+// Rotated it is 1080 wide and 1920 tall, so it is 480 taller than the main
+// monitor. y is where its top edge sits relative to the main monitor's top:
+// -480 lines the bottom edges up, 0 lines the top edges up. -520 carries over
+// the old "-700 next to a 1080p main monitor" arrangement. Change it if the
+// mouse jumps up or down when it crosses between the screens.
+// The monitor also offers 75 Hz: add  mode "1920x1080@74.973"  to use it.
+output "Acer Technologies QG241Y TGHEE0018511" {
+    scale 1
+    transform "270"
+    position x=2560 y=-520
+
+    // It is only 1080 wide this way up, so windows here open at the full
+    // width instead of half. To stack two windows, put one into the other's
+    // column with Super+J.
+    layout {
+        default-column-width { proportion 1.0; }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Workspaces
+// ---------------------------------------------------------------------------
+// Named workspaces always exist, which is what gives the bar its row of dots:
+// 1-6 on the main monitor, 7 and 8 on the vertical one. niri adds one spare
+// empty workspace after the last used one on each monitor.
+workspace "1" { open-on-output "Samsung Electric Company Odyssey G50F HNAL100192"; }
+workspace "2" { open-on-output "Samsung Electric Company Odyssey G50F HNAL100192"; }
+workspace "3" { open-on-output "Samsung Electric Company Odyssey G50F HNAL100192"; }
+workspace "4" { open-on-output "Samsung Electric Company Odyssey G50F HNAL100192"; }
+workspace "5" { open-on-output "Samsung Electric Company Odyssey G50F HNAL100192"; }
+workspace "6" { open-on-output "Samsung Electric Company Odyssey G50F HNAL100192"; }
+workspace "7" { open-on-output "Acer Technologies QG241Y TGHEE0018511"; }
+workspace "8" { open-on-output "Acer Technologies QG241Y TGHEE0018511"; }
+
+// ---------------------------------------------------------------------------
+// Look and feel
+// ---------------------------------------------------------------------------
+layout {
+    gaps 5
+
+    center-focused-column "never"
+
+    preset-column-widths {
+        proportion 0.33333
+        proportion 0.5
+        proportion 0.66667
+    }
+    default-column-width { proportion 0.5; }
+
+    // 2px borders round every window: blue on the focused one, grey on the rest
+    focus-ring {
+        off
+    }
+    border {
+        on
+        width 2
+        active-color "#5294e2"
+        inactive-color "#595959"
+    }
+
+    shadow {
+        off
+    }
+}
+
+// Ask apps to drop their own title bars, so the border is drawn around the
+// window rather than behind it (matters for the see-through kitty)
+prefer-no-csd
+
+cursor {
+    xcursor-size 24
+}
+
+environment {
+    QT_QPA_PLATFORMTHEME "qt6ct"
+    // Not passed on to apps: with GTK_THEME set, GNOME apps (Files, the
+    // screen-share picker, zenity boxes) lose their styling and come up
+    // see-through with the wallpaper behind them. Arc-Dark still applies, from
+    // ~/.config/gtk-3.0 and gtk-4.0 and the gsettings line under Autostart.
+    GTK_THEME null
+}
+
+// Blur behind see-through surfaces (the bar). niri normally boosts the colours
+// of whatever it blurs by 1.5; the old desktop did not, so this is 1.
+blur {
+    saturation 1.0
+}
+
+hotkey-overlay {
+    skip-at-startup
+}
+
+// Used by niri's built-in screenshot actions
+screenshot-path "~/Pictures/Screenshots/Screenshot from %Y-%m-%d %H-%M-%S.png"
+
+// ---------------------------------------------------------------------------
+// Autostart
+// ---------------------------------------------------------------------------
+// Dark mode for GTK4/libadwaita apps and the portal
+spawn-sh-at-startup "gsettings set org.gnome.desktop.interface color-scheme prefer-dark; gsettings set org.gnome.desktop.interface gtk-theme Arc-Dark; gsettings set org.gnome.desktop.interface icon-theme Arc; gsettings set org.gnome.desktop.interface cursor-theme Adwaita"
+spawn-at-startup "clipse" "-clear"
+// Password prompts for apps that need admin rights. The KDE agent the old
+// config started doesn't run on this install (it exits with "failed to load
+// component"), so this is the GNOME one.
+spawn-at-startup "/usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1"
+spawn-at-startup "udiskie"
+spawn-at-startup "spotify"
+spawn-at-startup "waybar"
+// Wallpaper. This image was rebuilt from the video; if you still have the
+// original file, save it over this one for a sharper picture.
+spawn-sh-at-startup "swaybg -m fill -i ~/Pictures/wallpapers/lotus.png"
+// The three terminals on the right of workspace 1 (see "Desktop widgets" below)
+spawn-sh-at-startup "kitty --class desk-music ~/scripts/nowplaying.sh"
+spawn-sh-at-startup "kitty --class desk-cava cava"
+spawn-sh-at-startup "kitty --class desk-term"
+spawn-at-startup "corectrl"
+spawn-at-startup "steam" "-vgui"
+spawn-at-startup "easyeffects" "--gapplication-service"
+spawn-at-startup "clipse" "-listen"
+spawn-at-startup "google-chrome-stable"
+spawn-at-startup "mako"
+spawn-sh-at-startup "openrgb -p ~/.config/OpenRGB/1.orp"
+spawn-at-startup "sunshine"
+spawn-sh-at-startup "sleep 3; discord"
+// spawn-sh-at-startup "sleep 4; /opt/Feishin/feishin"
+// Vertical monitor: Spotify on top, Discord below it, in one column. The
+// script waits (up to two minutes) for both windows to show up.
+spawn-sh-at-startup "~/scripts/move_discord.sh --wait 120"
+
+// ---------------------------------------------------------------------------
+// Bar
+// ---------------------------------------------------------------------------
+// Waybar's background is see-through (~/.config/waybar/style.css); this blurs
+// the wallpaper behind it.
+layer-rule {
+    match namespace="^waybar$"
+
+    background-effect {
+        blur true
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Window rules
+// ---------------------------------------------------------------------------
+
+// Slightly rounded corners on every window
+window-rule {
+    geometry-corner-radius 5
+    clip-to-geometry true
+}
+
+// Desktop widgets: the three floating terminals on the right of workspace 1.
+// Sizes and positions are the ones from the video, scaled up from its 1080p
+// screen to 1440p. Positions are measured from the top-right (or bottom-right)
+// corner of the area under the bar.
+window-rule {
+    match app-id="^desk-(music|cava|term)$"
+    open-floating true
+    open-on-workspace "1"
+}
+// Now playing (~/scripts/nowplaying.sh)
+window-rule {
+    match app-id="^desk-music$"
+    open-focused false
+    default-column-width { fixed 533; }
+    default-window-height { fixed 236; }
+    default-floating-position x=21 y=50 relative-to="top-right"
+}
+// Audio visualiser
+window-rule {
+    match app-id="^desk-cava$"
+    open-focused false
+    default-column-width { fixed 672; }
+    default-window-height { fixed 512; }
+    default-floating-position x=21 y=312 relative-to="top-right"
+}
+// Terminal
+window-rule {
+    match app-id="^desk-term$"
+    default-column-width { fixed 1148; }
+    default-window-height { fixed 556; }
+    default-floating-position x=19 y=12 relative-to="bottom-right"
+}
+
+// Browser: workspace 2, full width
+window-rule {
+    match app-id="(?i)^google-chrome"
+    open-on-workspace "2"
+    default-column-width { proportion 1.0; }
+}
+
+window-rule {
+    match app-id="(?i)^spotify$"
+    match app-id="(?i)^discord$"
+    match app-id="(?i)^feishin$"
+    open-on-workspace "7"
+}
+
+window-rule {
+    match app-id="(?i)^steam$"
+    open-on-workspace "3"
+    open-focused false
+}
+// Steam's main window takes the whole workspace (its dialogs keep their size)
+window-rule {
+    match app-id="(?i)^steam$" title="^Steam$"
+    open-maximized true
+}
+
+window-rule {
+    match app-id="^gamescope$"
+    match title="^Steam Big Picture Mode$"
+    open-on-workspace "5"
+}
+
+// Games launched through Steam/Proton, and GTA VI through larp
+// (~/Games/larp/launch-linux.sh). Proton gives a game started outside Steam
+// the app id "steam_proton"; the GTA VI window is titled "Americas" or "larp"
+// (larp6 and the builds up to larp4) or "mythical" (larp5, mythical-larp).
+window-rule {
+    match app-id="^steam_app_"
+    match app-id="^steam_proton$" title="^(Americas|larp|mythical)"
+    match app-id="^pengvin-title$" // GTA VI through PengVIn (~/.local/share/PengVIn)
+    open-on-workspace "5"
+    open-fullscreen true
+    border {
+        off
+    }
+}
+
+window-rule {
+    match app-id=r#"^org\.pulseaudio\.pavucontrol$"#
+    open-floating true
+    default-column-width { fixed 800; }
+    default-window-height { fixed 700; }
+}
+
+// Clipboard picker (Super+V opens kitty with --class clipse)
+window-rule {
+    match app-id="^clipse$"
+    open-floating true
+    default-column-width { fixed 622; }
+    default-window-height { fixed 652; }
+}
+
+window-rule {
+    match app-id="^exiled-exchange-2$"
+    open-floating true
+    open-focused false
+}
+
+window-rule {
+    match title="^Project Diablo 2 Launcher$"
+    open-floating true
+    open-on-workspace "4"
+}
+
+// ---------------------------------------------------------------------------
+// Popups
+// ---------------------------------------------------------------------------
+// niri already floats windows that belong to another window or cannot be
+// resized (password prompts, most "are you sure" boxes). These are the popups
+// it cannot tell apart from ordinary windows, so they are named here.
+window-rule {
+    // The screen-share picker and the other desktop portal prompts
+    match app-id="^xdg-desktop-portal-gnome$"
+    // Message, list and progress boxes put up by scripts
+    match app-id="^zenity$"
+    // Thunar's copy/move progress window
+    match app-id="(?i)^thunar$" title="^File Operation Progress$"
+    open-floating true
+}
+
+// Picture-in-picture video: a small window in the bottom-right corner, and the
+// browser keeps the keyboard. (Chrome gives this window a title but no app id.)
+window-rule {
+    match title="(?i)^picture[- ]in[- ]picture$"
+    open-floating true
+    open-focused false
+    default-floating-position x=32 y=32 relative-to="bottom-right"
+}
+
+// File open/save pickers. The size is fixed because the picker otherwise
+// reopens at the size it had last time, which was a full-height column.
+window-rule {
+    match app-id="^xdg-desktop-portal-gtk$"
+    open-floating true
+    default-column-width { fixed 1000; }
+    default-window-height { fixed 700; }
+}
+
+// Steam: settings, friends list, game properties and its other side windows.
+// The main window (titled just "Steam") and Big Picture keep their place.
+window-rule {
+    match app-id="(?i)^steam$"
+    exclude title="^Steam$"
+    exclude title="^Steam Big Picture Mode$"
+    open-floating true
+}
+
+// ---------------------------------------------------------------------------
+// Key bindings. Mod = Super.
+// Mod+left-drag moves windows and Mod+right-drag resizes them, built in.
+// ---------------------------------------------------------------------------
+binds {
+    Mod+Return { spawn "kitty"; }
+    Mod+Q repeat=false { close-window; }
+    // niri asks before quitting; use { quit skip-confirmation=true; } to exit straight away
+    Mod+M { quit; }
+    Mod+F { spawn "thunar"; }
+    Mod+Space { spawn "wofi" "-i" "--show" "drun"; }
+    Mod+Shift+Space { toggle-window-floating; }
+    // Put the window into the column next to it (stacked) or back out (side by side)
+    Mod+J { consume-or-expel-window-left; }
+    Mod+E { spawn "google-chrome-stable"; }
+    Mod+Shift+S { spawn-sh r#"grim -g "$(slurp)" - | wl-copy"#; }
+    Mod+Ctrl+Shift+S { spawn-sh r#"grim -g "$(slurp)" - | satty --filename - --fullscreen --copy-command wl-copy --early-exit --action-on-enter save-to-clipboard --output-filename ~/Pictures/Screenshots/satty-$(date '+%Y%m%d-%H:%M:%S').png"#; }
+    Mod+Shift+L { spawn-sh "shutdown now -f"; }
+    Mod+L { spawn "hyprlock"; }
+    Mod+Shift+F { fullscreen-window; }
+    Mod+V { spawn "kitty" "--class" "clipse" "-e" "clipse"; }
+    Mod+Shift+V { spawn "pavucontrol"; }
+    Mod+N { spawn-sh "kitty ~/scripts/daily.sh"; }
+    Mod+Shift+D { spawn-sh "~/scripts/move_discord.sh"; }
+
+    // Move focus / windows
+    Mod+Left  { focus-column-or-monitor-left; }
+    Mod+Right { focus-column-or-monitor-right; }
+    Mod+Up    { focus-window-up; }
+    Mod+Down  { focus-window-down; }
+    Mod+Shift+Left  { move-column-left-or-to-monitor-left; }
+    Mod+Shift+Right { move-column-right-or-to-monitor-right; }
+    Mod+Shift+Up    { move-window-up; }
+    Mod+Shift+Down  { move-window-down; }
+
+    // Mod + mouse wheel moves along the columns like Mod+Left/Right (wheel down
+    // = right). It stops at the last column instead of jumping to the other monitor.
+    Mod+WheelScrollDown { focus-column-right; }
+    Mod+WheelScrollUp   { focus-column-left; }
+
+    // Workspaces: 1-6 are on the main monitor, 7 and 8 on the vertical one
+    Mod+1 { focus-workspace "1"; }
+    Mod+2 { focus-workspace "2"; }
+    Mod+3 { focus-workspace "3"; }
+    Mod+4 { focus-workspace "4"; }
+    Mod+5 { focus-workspace "5"; }
+    Mod+6 { focus-workspace "6"; }
+    Mod+7 { focus-workspace "7"; }
+    Mod+8 { focus-workspace "8"; }
+    // 9 and 0 go by position on the current monitor, which lands on the spare
+    // empty workspace at the end
+    Mod+9 { focus-workspace 9; }
+    Mod+0 { focus-workspace 10; }
+    Mod+Shift+1 { move-window-to-workspace "1"; }
+    Mod+Shift+2 { move-window-to-workspace "2"; }
+    Mod+Shift+3 { move-window-to-workspace "3"; }
+    Mod+Shift+4 { move-window-to-workspace "4"; }
+    Mod+Shift+5 { move-window-to-workspace "5"; }
+    Mod+Shift+6 { move-window-to-workspace "6"; }
+    Mod+Shift+7 { move-window-to-workspace "7"; }
+    Mod+Shift+8 { move-window-to-workspace "8"; }
+    Mod+Shift+9 { move-window-to-workspace 9; }
+    Mod+Shift+0 { move-window-to-workspace 10; }
+    Mod+Tab { focus-workspace-down; }
+    Mod+Ctrl+Tab { focus-workspace-up; }
+
+    // Media keys (work on the lock screen too)
+    XF86AudioRaiseVolume allow-when-locked=true { spawn "wpctl" "set-volume" "-l" "1" "@DEFAULT_AUDIO_SINK@" "5%+"; }
+    XF86AudioLowerVolume allow-when-locked=true { spawn "wpctl" "set-volume" "@DEFAULT_AUDIO_SINK@" "5%-"; }
+    XF86AudioMute        allow-when-locked=true { spawn "wpctl" "set-mute" "@DEFAULT_AUDIO_SINK@" "toggle"; }
+    XF86AudioMicMute     allow-when-locked=true { spawn "wpctl" "set-mute" "@DEFAULT_AUDIO_SOURCE@" "toggle"; }
+    XF86MonBrightnessUp   allow-when-locked=true { spawn "brightnessctl" "s" "10%+"; }
+    XF86MonBrightnessDown allow-when-locked=true { spawn "brightnessctl" "s" "10%-"; }
+    XF86AudioNext  allow-when-locked=true { spawn "playerctl" "next"; }
+    XF86AudioPause allow-when-locked=true { spawn "playerctl" "play-pause"; }
+    XF86AudioPlay  allow-when-locked=true { spawn "playerctl" "play-pause"; }
+    XF86AudioPrev  allow-when-locked=true { spawn "playerctl" "previous"; }
+
+    // Overview, column widths and stacking
+    Mod+Shift+Slash { show-hotkey-overlay; }
+    Mod+O repeat=false { toggle-overview; }
+    Mod+R { switch-preset-column-width; }
+    Mod+C { center-column; }
+    Mod+Ctrl+F { maximize-column; }
+    Mod+BracketLeft  { consume-or-expel-window-left; }
+    Mod+BracketRight { consume-or-expel-window-right; }
+    Mod+Minus { set-column-width "-10%"; }
+    Mod+Equal { set-column-width "+10%"; }
+    // Escape hatch if an app (a game, a remote desktop) grabs the keyboard shortcuts
+    Mod+Escape allow-inhibiting=false { toggle-keyboard-shortcuts-inhibit; }
+}
